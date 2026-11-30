@@ -1,0 +1,28 @@
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+spring:
+  application:
+    name: hibernate-academy
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:academy}}
+    username: ${DB_USERNAME:${PGUSER:academy}}
+    password: ${DB_PASSWORD:${PGPASSWORD:}}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 32
+        jdbc.time_zone: UTC
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+logging:
+  level:
+    ru.academy: INFO
