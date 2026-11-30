@@ -97,7 +97,6 @@ public class DemoData implements CommandLineRunner {
             single("Когда возникает LazyInitializationException?", "При чтении незагруженной связи вне сессии", "При каждом findById", "При создании таблицы"))));
         quizzes.take(quiz.id(), new QuizAttemptInput(student.id(), quiz.questions().stream()
             .map(q -> new SelectedAnswer(q.id(), List.of(q.options().getFirst().id()))).toList()));
-        learning.completeLesson(l1.id(), student.id());
         learning.review(new ReviewInput(student.id(), course.id(), 5, "Понятные примеры и полезная практика со связями."));
         var firstClass = today.plusDays(1).atTime(16, 0).toInstant(ZoneOffset.UTC);
         learning.saveSchedule(null, new ScheduleInput(l2.id(), firstClass, firstClass.plusSeconds(5400), "Онлайн · семинар"));

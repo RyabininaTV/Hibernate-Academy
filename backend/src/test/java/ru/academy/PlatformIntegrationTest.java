@@ -81,8 +81,8 @@ class PlatformIntegrationTest {
     }
 
     @Test
-    void createsSeventeenJpaEntities() {
-        assertThat(em.getMetamodel().getEntities()).hasSize(17);
+    void createsSixteenJpaEntities() {
+        assertThat(em.getMetamodel().getEntities()).hasSize(16);
         assertThat(courseRepository.existsById(course.id())).isTrue();
     }
     @Test
@@ -265,14 +265,21 @@ class PlatformIntegrationTest {
         assertThat(catalog.tags()).extracting(NamedView::id).contains(tag.id());
     }
     @Test
-    void makesProgressIdempotentAndReviewsUnique() {
+    void makesReviewsUnique() {
         enroll();
-        var p1 = learning.completeLesson(lesson.id(), student.id());
-        var p2 = learning.completeLesson(lesson.id(), student.id());
-        assertThat(p1.id()).isEqualTo(p2.id());
         var review = new ReviewInput(student.id(), course.id(), 5, "Отлично");
         learning.review(review);
         assertThatThrownBy(() -> learning.review(review)).isInstanceOf(BusinessException.class);
+    }
+    @Test
+    void exposesHealthWithoutFrontend() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ok"));
+        mvc.perform(get("/api/healthz")).andExpect(status().isOk());
+        mvc.perform(get("/api/dashboard")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/progress")).andExpect(status().isNotFound());
+        mvc.perform(put("/api/lessons/" + lesson.id() + "/complete").param("studentId", student.id().toString()))
+            .andExpect(status().isNotFound());
+        mvc.perform(get("/courses")).andExpect(status().isNotFound());
     }
     @Test
     void detectsTeacherScheduleConflicts() {

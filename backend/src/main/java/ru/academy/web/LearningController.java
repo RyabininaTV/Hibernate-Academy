@@ -18,8 +18,6 @@ import ru.academy.service.LearningService;
 public class LearningController {
     private final LearningService learning;
 
-    @GetMapping("/dashboard")
-    public Dashboard dashboard() { return learning.dashboard(); }
     @GetMapping("/schedule")
     public List<ScheduleView> schedule() { return learning.schedule(); }
     @PostMapping("/schedule")
@@ -39,12 +37,4 @@ public class LearningController {
     @PostMapping("/reviews")
     @ResponseStatus(HttpStatus.CREATED)
     public ReviewView review(@RequestBody @Valid ReviewInput input) { return learning.review(input); }
-    @GetMapping("/progress")
-    public List<ProgressView> progress(@RequestParam(required = false) @Positive Long studentId) {
-        return learning.progress(studentId);
-    }
-    @PutMapping("/lessons/{id}/complete")
-    public ProgressView complete(@PathVariable @Positive Long id, @RequestParam @Positive Long studentId) {
-        return learning.completeLesson(id, studentId);
-    }
 }

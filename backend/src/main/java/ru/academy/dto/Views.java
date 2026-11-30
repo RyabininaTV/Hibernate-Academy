@@ -31,10 +31,7 @@ public final class Views {
                              int score, int total, double percentage, Instant takenAt) { }
     public record ScheduleView(Long id, Long lessonId, Instant startsAt, Instant endsAt, String location,
                                String lessonTitle, String courseTitle, String teacherName) { }
-    public record Dashboard(long courses, long students, long lessons, long assignments, long pendingSubmissions,
-                            long quizAttempts, double averageQuizScore, List<SubmissionView> recentSubmissions) { }
     public record ReviewView(Long id, Long studentId, Long courseId, int rating, String comment, Instant createdAt) { }
-    public record ProgressView(Long id, Long studentId, Long lessonId, Instant completedAt) { }
     public record ProfileView(Long id, Long userId, String bio, String avatarUrl) { }
 
     public static UserView user(User u) { return new UserView(u.getId(), u.getName(), u.getEmail(), u.getRole()); }

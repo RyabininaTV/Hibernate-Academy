@@ -67,7 +67,7 @@ public class CatalogService {
         if (enrollments.existsByCourseId(id)) {
             throw BusinessException.conflict("Нельзя удалить курс с записанными студентами");
         }
-        // Результаты, отзывы и прогресс защищены внешними ключами без каскадного удаления.
+        // Результаты и отзывы защищены внешними ключами без каскадного удаления.
         courses.delete(c);
         courses.flush();
         log.info("Удалён курс id={}", id);

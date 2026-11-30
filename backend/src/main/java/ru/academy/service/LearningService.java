@@ -21,21 +21,7 @@ public class LearningService {
     private final References refs;
     private final LessonScheduleRepository schedule;
     private final CourseReviewRepository reviews;
-    private final LessonProgressRepository progress;
-    private final CourseRepository courses;
-    private final UserRepository users;
-    private final LessonRepository lessons;
-    private final AssignmentRepository assignments;
-    private final SubmissionRepository submissions;
-    private final QuizSubmissionRepository results;
 
-    public Dashboard dashboard() {
-        var quizResults = results.findAll();
-        return new Dashboard(courses.count(), users.countByRole(Role.STUDENT), lessons.count(), assignments.count(),
-            submissions.countByScoreIsNull(), quizResults.size(),
-            quizResults.stream().mapToDouble(Views::percentage).average().orElse(0),
-            submissions.findTop5ByOrderBySubmittedAtDesc().stream().map(Views::submission).toList());
-    }
     public List<ScheduleView> schedule() {
         return schedule.findAllByOrderByStartsAtAsc().stream().map(Views::schedule).toList();
     }
@@ -79,21 +65,5 @@ public class LearningService {
         r.setComment(i.comment());
         reviews.saveAndFlush(r);
         return new ReviewView(r.getId(), i.studentId(), i.courseId(), r.getRating(), r.getComment(), r.getCreatedAt());
-    }
-    public List<ProgressView> progress(Long studentId) {
-        return progress.findAll().stream().filter(p -> studentId == null || p.getStudent().getId().equals(studentId))
-            .map(p -> new ProgressView(p.getId(), p.getStudent().getId(), p.getLesson().getId(), p.getCompletedAt())).toList();
-    }
-    @Transactional
-    public ProgressView completeLesson(Long lessonId, Long studentId) {
-        var l = refs.lesson(lessonId);
-        refs.requireEnrollment(studentId, l.getModule().getCourse().getId());
-        var p = progress.findByStudentIdAndLessonId(studentId, lessonId).orElseGet(() -> {
-            var created = new LessonProgress();
-            created.setLesson(l);
-            created.setStudent(refs.student(studentId));
-            return progress.saveAndFlush(created);
-        });
-        return new ProgressView(p.getId(), studentId, lessonId, p.getCompletedAt());
     }
 }

@@ -1,6 +1,6 @@
 # Модель данных
 
-17 сущностей JPA и 18 таблиц: `course_tag` — таблица связи, а не самостоятельная сущность.
+16 сущностей JPA и 17 таблиц в новой БД: `course_tag` — таблица связи, а не самостоятельная сущность.
 
 | Сущность | Основные поля | Связи |
 |---|---|---|
@@ -19,7 +19,6 @@
 | AnswerOption | id, text, correct | M–1 Question |
 | QuizSubmission | id, score, total, takenAt | M–1 Quiz/User |
 | CourseReview | id, rating, comment, createdAt | M–1 Course/User; UNIQUE(student_id, course_id) |
-| LessonProgress | id, completedAt | M–1 Lesson/User; UNIQUE(student_id, lesson_id) |
 | LessonSchedule | id, startsAt, endsAt, location | M–1 Lesson |
 
 Промежуточная сущность Enrollment вместо прямой M–M нужна для даты записи и статуса. Для тегов достаточно `@ManyToMany`. `CourseModule` используется вместо `Module`, чтобы избежать конфликта с `java.lang.Module`. Даты занятий и результатов — `Instant` (UTC), даты старта курса и дедлайнов — `LocalDate`.
@@ -45,8 +44,6 @@ erDiagram
     USER ||--o{ QUIZ_SUBMISSION : takes
     COURSE ||--o{ COURSE_REVIEW : receives
     USER ||--o{ COURSE_REVIEW : writes
-    LESSON ||--o{ LESSON_PROGRESS : completed
-    USER ||--o{ LESSON_PROGRESS : records
 ```
 
 ## Владение и каскады
@@ -57,7 +54,7 @@ erDiagram
 - Course → CourseModule → Lesson → Assignment / LessonSchedule: `ALL`, `orphanRemoval`.
 - CourseModule → Quiz → Question → AnswerOption: `ALL`, `orphanRemoval`.
 - Общие справочники и преподаватели: без каскадного удаления.
-- Enrollment, Submission, QuizSubmission, CourseReview, LessonProgress ссылаются на родителей, но не каскадируют удаление родителей.
+- Enrollment, Submission, QuizSubmission, CourseReview ссылаются на родителей, но не каскадируют удаление родителей.
 
 Таким образом, удаление неиспользуемого курса удаляет его контент. Если есть учебная история, FK блокирует удаление, а транзакция откатывается целиком. Изменение оценки защищено также `@Version`: конкурентное обновление не должно незаметно перезаписывать чужую проверку.
 
@@ -69,6 +66,5 @@ erDiagram
 4. Добавить курсы, структуру, запись студентов.
 5. Добавить задания, проверку работ, тесты и подсчёт результатов.
 6. Реализовать API, валидацию, расписание и демонстрационные данные.
-7. Подключить интерфейс к API.
-8. Проверить CRUD, каскады, lazy loading, негативные сценарии.
-9. Подготовить инструкции, CI и локальную сборку.
+7. Проверить CRUD, каскады, lazy loading, негативные сценарии.
+8. Подготовить инструкции, CI и локальную сборку.

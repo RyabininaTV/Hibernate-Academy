@@ -3,7 +3,6 @@ package ru.academy.web;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -19,8 +18,6 @@ import ru.academy.service.CatalogService;
 public class CatalogController {
     private final CatalogService catalog;
 
-    @GetMapping("/healthz")
-    public Map<String, String> health() { return Map.of("status", "ok"); }
     @GetMapping("/courses")
     public List<CourseView> courses() { return catalog.courses(); }
     @GetMapping("/courses/{id}")

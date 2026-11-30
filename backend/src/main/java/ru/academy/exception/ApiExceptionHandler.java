@@ -42,7 +42,7 @@ public class ApiExceptionHandler {
     }
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ResponseEntity<ApiError> concurrent(OptimisticLockingFailureException e) {
-        return error(HttpStatus.CONFLICT, "Данные изменились. Обновите страницу и повторите действие", Map.of());
+        return error(HttpStatus.CONFLICT, "Данные изменились. Получите актуальные данные и повторите действие", Map.of());
     }
     private ResponseEntity<ApiError> error(HttpStatus status, String message, Map<String, String> errors) {
         return ResponseEntity.status(status).body(new ApiError(status.value(), message, errors, Instant.now()));

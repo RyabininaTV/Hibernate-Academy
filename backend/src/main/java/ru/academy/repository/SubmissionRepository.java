@@ -8,6 +8,4 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
     boolean existsByStudentIdAndAssignmentId(Long studentId, Long assignmentId);
     List<Submission> findByStudentId(Long studentId);
     List<Submission> findByAssignmentId(Long assignmentId);
-    List<Submission> findTop5ByOrderBySubmittedAtDesc();
-    long countByScoreIsNull();
 }
