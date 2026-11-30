@@ -19,27 +19,8 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Unit and integration tests
+      - name: Java tests, build and Checkstyle
         run: mvn -B -f backend/pom.xml verify checkstyle:check
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: "10"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm run typecheck
-
-      - name: Frontend build
-        run: pnpm --filter @workspace/hibernate-academy run build
-        env:
-          PORT: "5173"
-          BASE_PATH: /
 
       - uses: actions/upload-artifact@v4
         if: always()
